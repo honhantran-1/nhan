@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Easy Python</title>
+<meta name="claude:search" content="An online Python course in eight chapters with short lessons, picture diagrams, code examples, multiple choice questions and a final quiz. It has an ocean background with waves made of book pages.">
+<style>
+:root{--sea:#d8edf2;--deep:#17627a;--page:#fffdf7;--ink:#12303b;--mark:#b8432f;--ok:#1d7a4c;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sea:#071c26;--deep:#2b7f99;--page:#102b37;--ink:#e6f3f5;--mark:#ff9a82;--ok:#6fd6a0;color-scheme:dark}}
+:root[data-theme=dark]{--sea:#071c26;--deep:#2b7f99;--page:#102b37;--ink:#e6f3f5;--mark:#ff9a82;--ok:#6fd6a0;color-scheme:dark}
+*{box-sizing:inherit}body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.6 Georgia,serif;min-height:100vh}
+main{position:relative;max-width:46rem;margin:auto;padding:1.5rem 1rem 12rem}
+h1{font-size:clamp(2.2rem,8vw,3.6rem);line-height:1.1;margin:1.5rem 0 .5rem}
+a{color:inherit}nav{display:flex;gap:1rem;flex-wrap:wrap}
+.book{display:block;background:var(--page);border-left:10px solid var(--deep);border-radius:2px 12px 12px 2px;padding:.8rem 1rem;margin:.7rem 0;text-decoration:none;box-shadow:3px 3px 0 #17627a55}
+.sheet{background:var(--page);border-radius:8px;padding:1rem 1.2rem;margin:1rem 0}
+pre{overflow-x:auto;background:#0b2430;color:#e8f6f8;padding:1rem;border-radius:8px;font-size:14px}
+button{font:inherit;display:block;width:100%;text-align:left;margin:.4rem 0;padding:.6rem .8rem;border:2px solid var(--deep);border-radius:8px;background:var(--page);color:var(--ink);cursor:pointer}
+button.right{border-color:var(--ok);color:var(--ok);font-weight:bold}button.wrong{border-color:var(--mark);color:var(--mark)}
+svg.pic{width:100%;height:auto;max-width:34rem}
+.waves{position:fixed;left:0;right:0;bottom:0;height:11rem;pointer-events:none}
+.waves svg{width:100%;height:100%}
+</style></head><body>
+<svg width="0" height="0" aria-hidden="true"></svg>
+<div class="waves" aria-hidden="true"></div>
+<main id="app"></main>
+<script>
+// [title, summary, [[lesson, text, code]], [picture steps], [[question, correct, wrong, wrong, why]]]
+const C=[
+["Getting started","Run your first program",
+[["Your first program","print() shows text on the screen. Save the file with a .py ending and run it with python hello.py.",'print("Server check started")'],
+["Virtual environments","A virtual environment keeps each project's packages separate.",'python -m venv .venv\n# Windows: .venv\\Scripts\\Activate.ps1\nsource .venv/bin/activate']],
+["Write code","Save .py file","Run","Read output"],
+[["Which function shows text on screen?","print()","echo()","show()","print() writes to standard output."],["Why use a virtual environment?","To isolate project packages","To speed up the processor","To encrypt source files","Each project gets its own packages."]]],
+["Values and types","Numbers, text and true or false",
+[["Variables","A variable is a name for a value. Common types are int, float, str and bool.",'host = "web01"\nport = 443\nload = 0.72\nonline = True'],
+["Text formatting","An f-string places values inside text.",'used, total = 45, 120\nprint(f"Disk: {used / total:.1%}")  # Disk: 37.5%']],
+['name: port','value: 443','type: int'],
+[["What is the type of 3.5?","float","int","str","A number with a decimal point is a float."],["What does 7 // 2 give?","3","3.5","4","// is floor division."]]],
+["Decisions and loops","Choose and repeat",
+[["if, elif, else","Python runs the first block whose condition is true. Indentation marks each block.",'cpu = 91\nif cpu > 90:\n    print("Critical")\nelif cpu > 70:\n    print("Warning")\nelse:\n    print("OK")'],
+["for loops","A for loop repeats once for each item.",'for server in ["web01", "db01"]:\n    print("Checking", server)']],
+["CPU reading","Above 90?","Yes: alert","No: carry on"],
+[["What marks a code block?","Indentation","Curly braces","Semicolons","Python uses indentation."],["list(range(3)) is","[0, 1, 2]","[1, 2, 3]","[0, 1, 2, 3]","range stops before the end value."]]],
+["Collections","Lists, sets and dictionaries",
+[["Lists","A list keeps items in order and can change.",'tickets = [101, 102]\ntickets.append(103)\nprint(tickets[0])  # 101'],
+["Dictionaries and sets","A dictionary maps keys to values. A set keeps unique items only.",'ports = {"ssh": 22, "https": 443}\nprint(ports["ssh"])          # 22\nprint(len({"a", "b", "a"}))  # 2']],
+["key: ssh","lookup","value: 22"],
+[["Which one removes duplicates?","set","list","tuple","A set holds each value once."],["Which one cannot be changed after creation?","tuple","list","dict","Tuples are immutable."]]],
+["Functions and errors","Reuse code and handle failure",
+[["Functions","def creates a function. return sends a result back.",'def free_space(total: int, used: int) -> int:\n    return total - used\n\nprint(free_space(500, 180))  # 320'],
+["Exceptions","try and except handle expected errors without stopping the program.",'try:\n    port = int("abc")\nexcept ValueError:\n    print("Port must be a number")']],
+["Input","Function","Result or error"],
+[["Which keyword sends back a value?","return","yield back","send","return ends the function with a value."],["int(\"abc\") raises","ValueError","KeyError","IndexError","The text is not a valid number."]]],
+["Classes","Model real systems",
+[["Classes and objects","A class is a blueprint. An object is one item built from it.",'class Server:\n    def __init__(self, name):\n        self.name = name\n        self.up = False\n\n    def start(self):\n        self.up = True\n\nweb = Server("web01")\nweb.start()'],
+["Data classes","dataclass writes the setup method for you.",'from dataclasses import dataclass\n\n@dataclass\nclass User:\n    login: str\n    active: bool = True']],
+["Class: Server","Object: web01","Method: start()","up = True"],
+[["Which method sets up a new object?","__init__","__start__","__new_data__","__init__ initialises the object."],["What does self refer to?","The current object","The module","The parent folder","self is the instance being used."]]],
+["Files and modules","Read logs and share code",
+[["Reading a file","with closes the file automatically, even after an error.",'with open("app.log", encoding="utf-8") as log:\n    errors = [line for line in log if "ERROR" in line]\nprint(len(errors))'],
+["Modules","import brings in ready-made tools.",'from pathlib import Path\nfor file in Path(".").glob("*.log"):\n    print(file.name)']],
+["app.log","Read lines","Keep ERROR","Count"],
+[["Why use with open()?","It closes the file for you","It deletes the file later","It compresses the file","The context manager handles closing."],["Which keyword loads a module?","import","include","require","Python uses import."]]],
+["Testing and tools","Check your work",
+[["Tests with pytest","A test is a function that asserts an expected result. Run python -m pytest.",'def double(n):\n    return n * 2\n\ndef test_double():\n    assert double(4) == 8'],
+["Version control","Git records each change so you can review or undo it.",'git init\ngit add .\ngit commit -m "Add health check"\ngit log --oneline']],
+["Change","Test","Commit","Review"],
+[["What does assert do?","Fails if a condition is false","Prints every variable","Saves the program","A false condition raises AssertionError."],["Which command records staged changes?","git commit","git log","git init","commit stores a snapshot."]]]];
+
+const app=document.getElementById('app');
+let done={};try{done=JSON.parse(localStorage.getItem('done'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const pic=a=>`<svg class="pic" viewBox="0 0 320 ${a.length*62}" role="img" aria-label="${esc(a.join(', then '))}">${a.map((t,i)=>`<rect x="40" y="${i*62+2}" width="240" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><text x="160" y="${i*62+27}" text-anchor="middle" fill="currentColor" font-size="15">${esc(t)}</text>${i<a.length-1?`<path d="M160 ${i*62+44}v16m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/>`:''}`).join('')}</svg>`;
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+function quiz(box,list,title){
+ let i=0,score=0;
+ (function ask(){
+  if(i>=list.length){box.innerHTML=`<h2>You scored ${score} of ${list.length}</h2><button>Try again</button>`;box.querySelector('button').onclick=()=>quiz(box,list,title);return}
+  const [q,a,b,c,why]=list[i];
+  box.innerHTML=`<h2>${title}</h2><p>Question ${i+1} of ${list.length}: <b>${esc(q)}</b></p>`;
+  mix([a,b,c]).forEach(o=>{const n=document.createElement('button');n.textContent=o;box.append(n);
+   n.onclick=()=>{if(box.dataset.locked)return;box.dataset.locked=1;
+    if(o===a)score++;else n.className='wrong';
+    box.querySelectorAll('button').forEach(x=>{if(x.textContent===a){x.className='right';x.textContent='✓ '+a}});
+    box.insertAdjacentHTML('beforeend',`<p role="status">${o===a?'Correct.':'Not quite.'} ${esc(why)}</p><button id="next">Continue</button>`);
+    box.querySelector('#next').onclick=()=>{delete box.dataset.locked;i++;ask()}}});
+  delete box.dataset.locked;
+ })();
+}
+function show(){
+ const h=location.hash.slice(1),m=h.match(/^chapter-(\d)$/),n=m?m[1]-1:-1;
+ const top='<nav><a href="#home">Chapters</a><a href="#quiz">Final quiz</a><a href="#about">About</a></nav>';
+ if(C[n]){
+  const [t,,L,P,Q]=C[n];
+  app.innerHTML=top+`<h1>${t}</h1>`+L.map(([a,b,c])=>`<section class="sheet"><h2>${a}</h2><p>${esc(b)}</p><pre><code>${esc(c)}</code></pre></section>`).join('')+`<section class="sheet"><h2>Picture example</h2>${pic(P)}</section><section class="sheet" id="q"></section><button id="d">${done[n]?'✓ Chapter completed':'Mark chapter as complete'}</button>`+(C[n+1]?`<p><a href="#chapter-${n+2}">Next chapter: ${C[n+1][0]}</a></p>`:'');
+  quiz(app.querySelector('#q'),Q,'Multiple choice questions');
+  const d=app.querySelector('#d');d.onclick=()=>{done[n]=1;save();d.textContent='✓ Chapter completed'};
+ }else if(h==='quiz'){
+  app.innerHTML=top+'<h1>Final quiz</h1><section class="sheet" id="q"></section>';
+  quiz(app.querySelector('#q'),mix(C.flatMap(c=>c[4])).slice(0,10),'Ten mixed questions');
+ }else if(h==='about'){
+  app.innerHTML=top+'<h1>About this course</h1><section class="sheet"><p>Adapted and shortened from “Programming with Python” by Thomas Weise, licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="https://thomasweise.github.io/programmingWithPython/">Original book</a>. Examples are rewritten for IT practice. This adaptation is shared under the same licence, for non-commercial use.</p></section>';
+ }else{
+  app.innerHTML=top+`<h1>Python, step by step</h1><p>Eight short chapters with examples, pictures and quizzes. ${Object.keys(done).length} of ${C.length} completed.</p>`+C.map((c,i)=>`<a class="book" href="#chapter-${i+1}"><b>Chapter ${i+1}: ${c[0]}</b> ${done[i]?'✓':''}<br>${c[1]}</a>`).join('');
+ }
+ scrollTo(0,0);
+}
+// waves built from open books
+const books=(y,fill,o)=>{let s='';for(let x=-60;x<1260;x+=120)s+=`<path d="M${x} ${y}q30-34 60 0q30-34 60 0V180H${x}Z" fill="${fill}"/><path d="M${x+6} ${y+10}q27-30 54 0q27-30 54 0M${x+6} ${y+20}q27-30 54 0q27-30 54 0M${x+60} ${y}v26" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>`;return `<g opacity="${o}">${s}</g>`};
+document.querySelector('.waves').innerHTML=`<svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMax slice">${books(50,'#4aa3b8',.55)}<g transform="translate(60)">${books(90,'#23809a',.75)}</g>${books(132,'#125469',.95)}</svg>`;
+addEventListener('hashchange',show);show();
+</script></body></html>
